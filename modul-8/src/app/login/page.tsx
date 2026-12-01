@@ -32,12 +32,19 @@ className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-800" /
  {isPending ? "Memverifikasi..." : "Masuk ke Dashboard"}
  </button>
  </form>
- <div className="mt-6 text-center text-sm text-slate-600 space-y-1">
- <p>Belum punya akun? <Link href="/register" className="text-blue-600 font-semibold
-hover:underline">Daftar Akun Baru</Link></p>
- <p><Link href="/" className="text-slate-500 hover:underline">&larr; Kembali ke
-Beranda</Link></p>
- </div>
+<div className="mt-6 text-center text-sm text-slate-600 space-y-1">
+  <p>
+    Belum punya akun?{" "}
+    <Link href="/register" className="text-blue-600 font-semibold hover:underline">
+      Daftar Akun Baru
+    </Link>
+  </p>
+  <p>
+    <Link href="/" className="text-slate-500 hover:underline">
+      &larr; Kembali ke Beranda
+    </Link>
+  </p>
+</div>
  </div>
  </main>
  );

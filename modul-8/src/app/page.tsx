@@ -1,35 +1,103 @@
+"use client";
+
+import { useActionState } from "react";
+import { registerAction } from "@/actions/auth";
 import Link from "next/link";
 
-export default function HomePage() {
+export default function RegisterPage() {
+  const [state, formAction, isPending] = useActionState(registerAction, undefined);
+
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-50 p-6">
-      <div className="max-w-xl w-full bg-white rounded-xl shadow-sm border border-slate-200 p-8 text-center">
-        <h1 className="text-2xl font-bold text-blue-600 mb-3">
-          {process.env.APP_NAME || "Praktikum Pemrograman Web Next.js 16"}
-        </h1>
-        <p className="text-slate-600 mb-8 leading-relaxed">
-          Modul 8: Pengenalan Next.js 16, Koneksi Database MySQL Laragon, Implementasi Login,
-          Session Cookie, serta Proteksi Halaman dengan proxy.ts.
+    <main className="min-h-screen flex items-center justify-center bg-slate-100 p-4">
+      <div className="w-full max-w-md bg-white rounded-xl shadow-md border border-slate-200 p-8">
+        <h1 className="text-2xl font-bold text-slate-800 mb-2">Registrasi Akun</h1>
+        <p className="text-sm text-slate-500 mb-6">
+          Buat akun mahasiswa baru untuk mengakses sistem praktikum.
         </p>
-        <div className="flex flex-wrap gap-3 justify-center">
-          <Link
-            href="/register"
-            className="bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-5 py-2.5 rounded-lg"
+
+        {state?.error && (
+          <div className="mb-4 p-3 rounded-lg bg-red-50 border border-red-200 text-red-600 text-sm font-medium">
+            {state.error}
+          </div>
+        )}
+
+        <form action={formAction} className="space-y-4">
+          <div>
+            <label htmlFor="name" className="block text-sm font-semibold text-slate-700 mb-1">
+              Nama Lengkap
+            </label>
+            <input
+              type="text"
+              id="name"
+              name="name"
+              required
+              placeholder="Contoh: Muhamad Imam Assidiq"
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-800"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="nim" className="block text-sm font-semibold text-slate-700 mb-1">
+              NIM <span className="text-slate-400 font-normal">(Opsional)</span>
+            </label>
+            <input
+              type="text"
+              id="nim"
+              name="nim"
+              placeholder="Contoh: 2306101"
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-800"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="email" className="block text-sm font-semibold text-slate-700 mb-1">
+              Alamat Email
+            </label>
+            <input
+              type="email"
+              id="email"
+              name="email"
+              required
+              placeholder="mahasiswa@itg.ac.id"
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-800"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="password" className="block text-sm font-semibold text-slate-700 mb-1">
+              Password
+            </label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              placeholder="Minimal 6 karakter"
+              className="w-full px-3 py-2 border border-slate-300 rounded-lg text-slate-800"
+            />
+          </div>
+
+          <button
+            type="submit"
+            disabled={isPending}
+            className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2.5 rounded-lg cursor-pointer disabled:opacity-50"
           >
-            Registrasi Akun
-          </Link>
-          <Link
-            href="/login"
-            className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-5 py-2.5 rounded-lg"
-          >
-            Login Sistem
-          </Link>
-          <Link
-            href="/dashboard"
-            className="bg-slate-800 hover:bg-slate-900 text-white font-semibold px-5 py-2.5 rounded-lg"
-          >
-            Akses Dashboard
-          </Link>
+            {isPending ? "Mendaftarkan..." : "Daftar Sekarang"}
+          </button>
+        </form>
+
+        <div className="mt-6 text-center text-sm text-slate-600 space-y-1">
+          <p>
+            Sudah punya akun?{" "}
+            <Link href="/login" className="text-blue-600 font-semibold hover:underline">
+              Login di sini
+            </Link>
+          </p>
+          <p>
+            <Link href="/" className="text-slate-500 hover:underline">
+              &larr; Kembali ke Beranda
+            </Link>
+          </p>
         </div>
       </div>
     </main>
