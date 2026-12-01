@@ -1,4 +1,5 @@
 document.addEventListener("DOMContentLoaded", () => {
+    // 1. Tangkap Elemen DOM
     const mhsForm = document.querySelector("#mhsForm");
     const mhsIdInput = document.querySelector("#mhsId");
     const nimInput = document.querySelector("#nim");
@@ -10,9 +11,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const formTitle = document.querySelector("#formTitle");
     const mhsTableBody = document.querySelector("#mhsTableBody");
     const alertMessage = document.querySelector("#alertMessage");
+    const searchInput = document.querySelector("#searchInput");
+    const totalCounter = document.querySelector("#totalCounter");
 
     let listMahasiswa = [];
 
+    // Fungsi Pembantu Notifikasi Alert
     const showAlert = (text, type = "success") => {
         alertMessage.textContent = text;
         alertMessage.className = `alert alert-${type}`;
@@ -20,11 +24,30 @@ document.addEventListener("DOMContentLoaded", () => {
         setTimeout(() => { alertMessage.style.display = "none"; }, 3000);
     };
 
+    // Fitur 3: Perbarui Indikator Counter Total Mahasiswa
+    const updateCounter = () => {
+        totalCounter.textContent = `Total Mahasiswa Terdaftar: ${listMahasiswa.length} Orang`;
+    };
+
+    // Fitur 1: Filter Data Berdasarkan Kata Kunci Nama atau NIM
+    const filterAndRender = () => {
+        const keyword = searchInput.value.trim().toLowerCase();
+        const filteredData = listMahasiswa.filter((mhs) =>
+            mhs.nama.toLowerCase().includes(keyword) ||
+            mhs.nim.toLowerCase().includes(keyword)
+        );
+        renderTable(filteredData);
+    };
+
+    searchInput.addEventListener("input", filterAndRender);
+
+    // 2. READ: Ambil Data Mahasiswa dari API Node.js
     const loadMahasiswa = async () => {
         try {
             const res = await fetch("/api/mahasiswa");
             listMahasiswa = await res.json();
-            renderTable(listMahasiswa);
+            updateCounter();
+            filterAndRender();
         } catch (err) {
             showAlert("Gagal memuat data dari server backend", "error");
         }
@@ -33,7 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const renderTable = (data) => {
         mhsTableBody.innerHTML = "";
         if (data.length === 0) {
-            mhsTableBody.innerHTML = "<tr><td colspan='6' style='text-align:center; color: #64748b;'>Belum ada data mahasiswa tersimpan.</td></tr>";
+            mhsTableBody.innerHTML = "<tr><td colspan='6' style='text-align:center; color: #64748b;'>Data mahasiswa tidak ditemukan.</td></tr>";
             return;
         }
         data.forEach((mhs, idx) => {
@@ -53,6 +76,7 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     };
 
+    // 3. CREATE & UPDATE: Submit Formulir
     mhsForm.addEventListener("submit", async (e) => {
         e.preventDefault();
 
@@ -64,6 +88,16 @@ document.addEventListener("DOMContentLoaded", () => {
         };
 
         const id = mhsIdInput.value;
+
+        // Fitur 2: Validasi Pencegahan NIM Duplikat di Frontend menggunakan .some()
+        const isDuplicate = listMahasiswa.some(
+            (mhs) => mhs.nim === payload.nim && mhs.id !== Number(id)
+        );
+        if (isDuplicate) {
+            showAlert("NIM sudah terdaftar!", "error");
+            return;
+        }
+
         const isEdit = Boolean(id);
         const url = isEdit ? `/api/mahasiswa/${id}` : "/api/mahasiswa";
         const method = isEdit ? "PUT" : "POST";
@@ -88,12 +122,14 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    // 4. DELETE & EDIT: Tangani Event Klik pada Tabel (Event Delegation)
     mhsTableBody.addEventListener("click", async (e) => {
         const id = Number(e.target.dataset.id);
         if (!id) return;
 
+        // Mode Edit: Isi form otomatis
         if (e.target.classList.contains("btn-edit")) {
-            const targetMhs = listMahasiswa.find(m => m.id === id);
+            const targetMhs = listMahasiswa.find((m) => m.id === id);
             if (targetMhs) {
                 mhsIdInput.value = targetMhs.id;
                 nimInput.value = targetMhs.nim;
@@ -106,7 +142,9 @@ document.addEventListener("DOMContentLoaded", () => {
                 btnCancel.style.display = "inline-block";
                 window.scrollTo({ top: 0, behavior: "smooth" });
             }
-        } else if (e.target.classList.contains("btn-delete")) {
+        }
+        // Mode Delete: Hapus data via HTTP DELETE
+        else if (e.target.classList.contains("btn-delete")) {
             if (confirm("Apakah Anda yakin ingin menghapus data mahasiswa ini?")) {
                 try {
                     const res = await fetch(`/api/mahasiswa/${id}`, { method: "DELETE" });
@@ -122,6 +160,7 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
+    // 5. Reset Form ke Mode Tambah
     const resetForm = () => {
         mhsForm.reset();
         mhsIdInput.value = "";
@@ -132,5 +171,6 @@ document.addEventListener("DOMContentLoaded", () => {
 
     btnCancel.addEventListener("click", resetForm);
 
+    // Ambil data pertama kali
     loadMahasiswa();
 });
